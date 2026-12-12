@@ -28,14 +28,25 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
-      - name: Upload JAR to GitHub Releases
+      - name: Collect all released JARs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          cp build/libs/*+mc*.jar dist/ || true
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+            if [ "$tag" = "${GITHUB_REF_NAME}" ]; then
+              continue
+            fi
+            gh release download "$tag" --dir dist --pattern '*.jar' --skip-existing || true
+          done
+          ls -l dist
+
+      - name: Upload JARs to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          name: Minecraft 26.4 / Cheat Toggle 1.1.0
+          name: Cheat Toggle ${{ github.ref_name }}
           body: |
-            Minecraft 26.4 / Cheat Toggle Mod 1.1.0
-
-            - 适配 Minecraft 26.4
-            - 优化代码结构
-            - 移除无效的难度锁功能
-          files: build/libs/*+mc*.jar
+            本 Release 汇总全部版本 jar，每个版本保留一份，可从主分支直接下载。
+          generate_release_notes: true
+          files: dist/*.jar

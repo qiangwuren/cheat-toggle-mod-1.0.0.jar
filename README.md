@@ -103,23 +103,25 @@ src/client/java/com/cheattoggle/client/mixin/
 
 已开启 Gradle 配置缓存、并行构建与构建缓存；依赖仓库使用 Fabric 官方源 + 国内镜像。
 
-## 版本对应
+## 下载
 
-| mod 版本 | Minecraft 版本 | 发布位置 |
+所有版本统一发布在最新 Release：[v26.4（全部版本）](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/v26.4)
+
+| mod 版本 | Minecraft 版本 | 下载 |
 |---|---|---|
-| **1.1.0** | **26.4** | 最新版本，见 [Releases](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases) |
-| 1.0.1 | 26.3 | [v26.3](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/v26.3) |
-| 1.0.0 | 26.2 | [V1.0](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/V1.0) |
+| **1.1.0** | **26.4** | [cheat-toggle-mod-1.1.0+mc26.4.jar](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/download/v26.4/cheat-toggle-mod-1.1.0%2Bmc26.4.jar) |
+| 1.0.1 | 26.3 | [cheat-toggle-mod-1.0.1+mc26.3.jar](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/download/v26.4/cheat-toggle-mod-1.0.1%2Bmc26.3.jar) |
+| 1.0.0 | 26.2 | [cheat-toggle-mod-1.0.0.jar](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/download/v26.4/cheat-toggle-mod-1.0.0.jar) |
 
-不同 Minecraft 版本的 jar 互不通用，请按自己的游戏版本选择。
+每个版本只保留一份 jar；历史版本也保留在各自的 Release 中。
 
 ## 分支说明
 
 - `main`：最新版本（Minecraft 26.4）
-- `26.3`：Minecraft 26.3 历史版本
-- `26.2`：Minecraft 26.2 历史版本
+- `26.3`：Minecraft 26.3 历史版本（保留一份 1.0.1 jar）
+- `26.2`：Minecraft 26.2 历史版本（保留一份 1.0.0 jar）
 
-历史分支保留对应版本的完整快照；从 1.1.0 起，主分支不再提交构建产物，jar 统一发布在 GitHub Releases。
+历史分支保留对应版本的源码和一份 jar；可下载的全部版本统一汇总在最新 Release。
 
 ## 开源许可
 
