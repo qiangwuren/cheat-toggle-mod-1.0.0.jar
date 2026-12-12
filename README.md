@@ -2,7 +2,7 @@
 
 一个面向 **Minecraft 26.4 (Fabric)** 的单人游戏实用模组：无需退出世界，也不用 NBT 修改器，就能直接调整已创建存档的作弊状态、游戏难度和创造模式管理员物品分栏。
 
-> 本工程由上游 26.2 版本移植并重构而来（上游仓库：[qiangwuren/cheat-toggle-mod-1.0.0.jar](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar)）。
+> 
 >
 > ⚠️ **仅适用于单人游戏**，多人服务器不可用。
 
