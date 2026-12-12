@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew build
+
+      - name: Upload JAR to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Minecraft 26.4 / Cheat Toggle 1.1.0
+          body: |
+            Minecraft 26.4 / Cheat Toggle Mod 1.1.0
+
+            - 适配 Minecraft 26.4
+            - 优化代码结构
+            - 移除无效的难度锁功能
+          files: build/libs/*+mc*.jar

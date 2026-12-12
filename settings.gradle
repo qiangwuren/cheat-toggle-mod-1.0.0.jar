@@ -1,19 +1,47 @@
+// ============================================================================
+//  Gradle 插件与依赖仓库
+//  目标环境：Minecraft 26.4 / Fabric Loom 1.20.1 / Gradle 9.9.4 / Java 25
+// ============================================================================
 pluginManagement {
 	repositories {
+		// Fabric 官方源：Loom 插件与 Fabric 构件只有这里有，必须放首位
 		maven {
-			name = 'Fabric Official'
+			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
 		maven {
-			name = 'Hanbings Proxy'
-			url = 'https://repository.hanbings.io/proxy'
+			name = 'AliyunPublic'
+			url = 'https://maven.aliyun.com/repository/public'
 		}
 		maven {
-			name = 'Aliyun'
-			url = 'https://maven.aliyun.com/nexus/content/groups/public'
+			name = 'HuaweiCloud'
+			url = 'https://repo.huaweicloud.com/repository/maven/'
+		}
+		maven {
+			name = 'AliyunGradlePlugin'
+			url = 'https://maven.aliyun.com/repository/gradle-plugin'
 		}
 		mavenCentral()
 		gradlePluginPortal()
+	}
+}
+
+// 统一依赖仓库（Loom 会自动追加它自带的 Minecraft / Fabric 仓库）
+dependencyResolutionManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		maven {
+			name = 'AliyunPublic'
+			url = 'https://maven.aliyun.com/repository/public'
+		}
+		maven {
+			name = 'HuaweiCloud'
+			url = 'https://repo.huaweicloud.com/repository/maven/'
+		}
+		mavenCentral()
 	}
 }
 

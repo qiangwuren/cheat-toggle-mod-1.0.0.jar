@@ -1,3 +1,7 @@
+// ============================================================================
+//  Cheat Toggle Mod —— Minecraft 26.4 (Fabric)
+//  目标环境：Fabric Loom 1.20.1 / Gradle 9.9.4 / Java 25
+// ============================================================================
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
@@ -6,8 +10,14 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+base {
+	archivesName = project.archives_base_name
+}
+
 loom {
+	// 客户端 / 服务端源码分离：Mixin 只进入客户端源集
 	splitEnvironmentSourceSets()
+
 	mods {
 		"cheattoggle" {
 			sourceSet sourceSets.main
@@ -16,11 +26,9 @@ loom {
 	}
 }
 
+// 仓库统一在 settings.gradle 的 dependencyResolutionManagement 中配置；
+// Loom 会自动追加它自带的 Minecraft / Fabric 仓库。
 repositories {
-	maven { url = 'https://maven.fabricmc.net/' }
-	maven { url = 'https://repository.hanbings.io/proxy' }
-	maven { url = 'https://maven.aliyun.com/nexus/content/groups/public' }
-	mavenCentral()
 }
 
 dependencies {
@@ -29,29 +37,31 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+// ---------------------------------------------------------------------------
+//  资源处理：把版本信息注入 fabric.mod.json
+//  注意：Gradle 的 filesMatching 不做部分匹配，模式必须能完整匹配文件名。
+// ---------------------------------------------------------------------------
+def expandProps = [
+	version          : project.version,
+	minecraft_version: project.minecraft_version,
+	loader_version   : project.loader_version,
+	java_version_min : project.java_version_min
+]
+
 processResources {
-	inputs.properties(
-		version: project.version,
-		minecraft_version: project.minecraft_version,
-		java_version_min: project.java_version_min,
-		loader_version: project.loader_version,
-		java_release: project.java_release
-	)
-	filesMatching("fabric.mod.json") {
-		expand(
-			version: project.version,
-			minecraft_version: project.minecraft_version,
-			java_version_min: project.java_version_min,
-			loader_version: project.loader_version
-		)
-	}
-	filesMatching("**/*.mixins.json") {
-		expand(java_release: project.java_release)
+	inputs.properties(expandProps)
+
+	filesMatching('fabric.mod.json') {
+		expand(expandProps)
 	}
 }
 
+// ---------------------------------------------------------------------------
+//  Java 编译：锁定 Java 25（Minecraft 26.4 的字节码与运行时下限）
+// ---------------------------------------------------------------------------
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = Integer.valueOf(project.java_release)
+	options.encoding = 'UTF-8'
+	options.release = Integer.parseInt(project.java_release.toString())
 }
 
 java {
@@ -60,8 +70,26 @@ java {
 	targetCompatibility = JavaVersion.toVersion(project.java_release)
 }
 
+def modVersion = project.mod_version.toString()
+def mcVersion = project.minecraft_version.toString()
+def baseName = project.archives_base_name.toString()
+
+// ---------------------------------------------------------------------------
+//  jar：附带 LICENSE，文件名带 Minecraft 版本便于识别
+// ---------------------------------------------------------------------------
 jar {
-	from("LICENSE") {
-		rename { "${it}_${project.name}" }
+	from('LICENSE') {
+		rename { "${it}_${baseName}" }
+	}
+	archiveFileName = "${baseName}-${modVersion}+mc${mcVersion}.jar"
+}
+
+// 构建产物只写入 build/libs，不进入仓库；发布时作为 GitHub Releases 附件上传。
+
+publishing {
+	publications {
+		create('mavenJava', MavenPublication) {
+			from components.java
+		}
 	}
 }

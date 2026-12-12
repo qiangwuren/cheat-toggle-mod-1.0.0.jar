@@ -1,29 +1,39 @@
-# 修复26.2极限模式无法秒开仙人的Bug (Cheat Toggle Mod)
+# Cheat Toggle Mod
 
-一个面向 Minecraft 26.2 (Fabric) 的单人游戏实用模组，修复极限模式下无法直接开启作弊/修改难度的问题，无需再通过 NBT 修改器。
+一个面向 **Minecraft 26.4 (Fabric)** 的单人游戏实用模组：无需退出世界，也不用 NBT 修改器，就能直接调整已创建存档的作弊状态、游戏难度和创造模式管理员物品分栏。
 
-> "秒开仙人" = 快速开启作弊。本模组让玩家在极限模式存档中无需退出世界即可开启作弊、解锁难度锁、修改难度。
+> 本工程由上游 26.2 版本移植并重构而来（上游仓库：[qiangwuren/cheat-toggle-mod-1.0.0.jar](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar)）。
+>
+> ⚠️ **仅适用于单人游戏**，多人服务器不可用。
 
 ## 功能
 
-| 指令 | 说明 |
-|---|---|
-| `/cheattoggle cheats <true\|false>` | 开启/关闭作弊，热加载生效，无需重启世界 |
-| `/cheattoggle lockdifficulty <true\|false>` | 解锁/锁定难度（极限模式下不可用） |
-| `/cheattoggle difficulty <peaceful\|easy\|normal\|hard>` | 修改难度，绕过极限模式强制 HARD 的限制，极限模式下必须使用该指令才可以正常修改难度 |
-| `/cheattoggle operatoritems <true\|false>` | 显示/隐藏创造物品栏中的管理员物品分栏 |
+- **作弊热切换**：在已创建的世界中开启或关闭作弊，立即生效，无需保存退出。
+- **难度调整**：直接修改世界难度，极限模式下同样可用。
+- **管理员物品分栏**：按设置显示或隐藏创造模式物品栏中的管理员物品分栏。
 
 ## 实现原理
 
-### 作弊开关 & 难度锁
+### 作弊开关
 
-直接修改存档 `level.dat` 中的 NBT 标签：
-- `Data.allowCommands` — 作弊开关
-- `Data.DifficultyLocked` — 难度锁
+写入存档 `level.dat` 中的 `Data.allowCommands`，再复刻集成服务端（`IntegratedServer`）的热切换链路：
 
-通过 `server.setDifficultyLocked()` / `server.setDifficulty()` 并调用 `sendDifficultyUpdate()` 向客户端广播更新，实现**热加载**，无需退出存档。
+```
+WorldData.setAllowCommands(enable)
+  -> 重新下发玩家权限（sendPlayerPermissionLevel）
+  -> 重建客户端指令树（sendCommands）
+  -> saveAllChunks(...)
+```
 
+26.4 的权限体系位于 `net.minecraft.server.permissions`：玩家权限由 `MinecraftServer#getProfilePermissions` 实时计算，单人游戏下直接读取世界数据中的 `allowCommands` 标志，因此无需重启世界。
 
+### 难度调整
+
+通过 `MinecraftServer#setDifficulty` 修改难度，并向所有已连接玩家广播更新。
+
+极限模式下 `MinecraftServer#setDifficulty` 会把难度强制为 `HARD`。模组在调用前临时把 `LevelSettings.DifficultySettings.hardcore` 置为 `false`，调用结束后再依据**最新**状态恢复，从而在极限模式中也能调整难度。
+
+> 该字段没有公开的写入入口，相关访问集中封装在 `WorldSettingsAccess` 一个类里。
 
 ### 管理员物品分栏
 
@@ -31,35 +41,91 @@
 
 ## 环境要求
 
-- Minecraft **26.2**
-- Fabric Loader `>= 0.19.3`
-- Fabric API `>= 0.155.2+26.2`
-- Java `>= 26`
-- **仅单人游戏**（多人服务器不可用）
+| 项 | 版本 |
+|---|---|
+| Minecraft | **26.4** |
+| Fabric Loader | `>= 0.20.1` |
+| Fabric API | `0.169.3+26.4` |
+| Java | `>= 25` |
+| 游戏模式 | 仅单人游戏 |
 
 ## 构建
 
-```bash
-# Windows
+```bat
+:: Windows
 gradlew.bat build
+```
 
+```bash
 # Linux / macOS
 ./gradlew build
 ```
 
-构建产物位于 `build/libs/` 目录。
+构建产物：
+
+- `build/libs/cheat-toggle-mod-1.1.0+mc26.4.jar` — 可直接放入游戏
+- `build/libs/cheat-toggle-mod-1.1.0-sources.jar` — 源码包
+
+构建产物不提交到仓库，发布时作为 [GitHub Releases](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases) 附件上传。
+
+首次构建会下载 Gradle、Loom、Minecraft 26.4 与 Fabric API，耗时取决于网络。
 
 ## 安装
 
-1. 安装 Fabric Loader 与 Fabric API
-2. 将 `releases/` 中的 JAR 放入 `.minecraft/mods/` 文件夹
+1. 安装对应版本的 **Fabric Loader** 与 **Fabric API**
+2. 把 `cheat-toggle-mod-1.1.0+mc26.4.jar` 放入 `.minecraft/mods/`
 3. 启动游戏
+
+## 项目结构
+
+```
+src/main/java/com/cheattoggle/
+├── CheatToggleMod.java              入口，只注册指令
+├── OperatorItemsTab.java            管理员物品分栏的待应用状态
+├── command/CheatToggleCommands.java 指令树、单人校验、结果反馈
+└── server/
+    ├── CheatService.java            世界操作（作弊、难度）
+    └── WorldSettingsAccess.java     hardcore 标志的唯一反射入口
+
+src/client/java/com/cheattoggle/client/mixin/
+└── CreativeModeInventoryScreenMixin.java
+```
+
+## 开发环境
+
+| 组件 | 版本 |
+|---|---|
+| Gradle | 9.9.4（腾讯云镜像） |
+| Fabric Loom | 1.20.1 |
+| Fabric Loader | 0.20.1 |
+| Fabric API | 0.169.3+26.4 |
+| Java | 25（`--release 25`） |
+
+已开启 Gradle 配置缓存、并行构建与构建缓存；依赖仓库使用 Fabric 官方源 + 国内镜像。
+
+## 版本对应
+
+| mod 版本 | Minecraft 版本 | 发布位置 |
+|---|---|---|
+| **1.1.0** | **26.4** | 最新版本，见 [Releases](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases) |
+| 1.0.1 | 26.3 | [v26.3](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/v26.3) |
+| 1.0.0 | 26.2 | [V1.0](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/V1.0) |
+
+不同 Minecraft 版本的 jar 互不通用，请按自己的游戏版本选择。
+
+## 分支说明
+
+- `main`：最新版本（Minecraft 26.4）
+- `26.3`：Minecraft 26.3 历史版本
+- `26.2`：Minecraft 26.2 历史版本
+
+历史分支保留对应版本的完整快照；从 1.1.0 起，主分支不再提交构建产物，jar 统一发布在 GitHub Releases。
 
 ## 开源许可
 
 本项目基于 [MIT License](LICENSE) 开源。
 
-作者：**qiangwuren**
+原作者：**qiangwuren**
 
 ## 免责声明
 
@@ -69,4 +135,4 @@ gradlew.bat build
 
 ![感谢](icon/ds.png "所有代码都是他写的")
 
-**特别鸣谢这一位开发者，所有代码都是他写的,为我节省了大量的时间。**
+**特别鸣谢这一位开发者，所有代码都是他写的，为我节省了大量的时间。**

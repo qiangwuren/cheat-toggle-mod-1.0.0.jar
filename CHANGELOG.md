@@ -5,6 +5,20 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 并遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.0] - 2026-12-12
+
+### 变更
+
+- 适配 Minecraft **26.4**
+  （Fabric Loader 0.20.1 / Fabric API 0.169.3+26.4 / Fabric Loom 1.20.1 / Gradle 9.9.4 / Java 25）
+- 优化代码结构：入口、指令、世界操作与设置访问分层，统一异常处理，移除空的客户端初始化器
+- 移除无效的难度锁功能：删除 `lockdifficulty` 指令及相关逻辑，模组不再修改难度锁状态
+- 构建产物不再提交到仓库，统一通过 GitHub Releases 发布
+
+### 修复
+
+- 修复 26.4 下指令参数序列化异常导致世界创建卡在“准备生成区域”的问题（改用 `BooleanArgument`）
+
 ## [1.0.0] - 2026-07-31
 
 ### 新增

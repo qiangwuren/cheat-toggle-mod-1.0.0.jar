@@ -2,8 +2,8 @@
 	"schemaVersion": 1,
 	"id": "cheattoggle",
 	"version": "${version}",
-	"name": "cheattoggle",
-	"description": "修复 26.2 版本极限模式下无法直接开启作弊/修改难度的问题，无需通过 NBT 修改器",
+	"name": "Cheat Toggle",
+	"description": "在单人世界中直接调整作弊开关、难度与管理员物品分栏，无需修改存档。",
 	"authors": [
 		"qiangwuren"
 	],
@@ -17,13 +17,13 @@
 	"entrypoints": {
 		"main": [
 			"com.cheattoggle.CheatToggleMod"
-		],
-		"client": [
-			"com.cheattoggle.client.CheatToggleModClient"
 		]
 	},
 	"mixins": [
-		"cheattoggle.client.mixins.json"
+		{
+			"config": "cheattoggle.client.mixins.json",
+			"environment": "client"
+		}
 	],
 	"depends": {
 		"fabricloader": ">=${loader_version}",
