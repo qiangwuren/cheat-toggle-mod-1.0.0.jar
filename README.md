@@ -64,16 +64,12 @@
 
 ## 下载哪个版本
 
-所有版本的 jar 集中放在 [`releases/`](releases/) 目录，按自己的 Minecraft 版本选择：
+26.3 版本保留在本目录的 [`releases/cheat-toggle-mod-1.0.1+mc26.3.jar`](releases/cheat-toggle-mod-1.0.1+mc26.3.jar)。
 
-| mod 版本 | Minecraft 版本 | 文件名 | Java |
-|---|---|---|---|
-| **1.0.1** | **26.3** | [`releases/cheat-toggle-mod-1.0.1+mc26.3.jar`](releases/cheat-toggle-mod-1.0.1+mc26.3.jar) | `>= 25` |
-| 1.0.0 | 26.2 | [`releases/cheat-toggle-mod-1.0.0.jar`](releases/cheat-toggle-mod-1.0.0.jar) | `>= 26` |
+全部版本（1.0.0 / 26.2、1.0.1 / 26.3、1.1.0 / 26.4）统一汇总在最新 Release：
+[v26.4（全部版本）](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/v26.4)
 
-> 两个版本的 jar **互不通用**，请按自己的游戏版本选择。详见 [`releases/README.md`](releases/README.md)。
->
-> 同一批 jar 也发布在 GitHub Releases 页面：[v26.3](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/v26.3)（26.3）、[V1.0](https://github.com/qiangwuren/cheat-toggle-mod-1.0.0.jar/releases/tag/V1.0)（26.2）。
+> 不同 Minecraft 版本的 jar **互不通用**，请按自己的游戏版本选择。
 
 ## 环境要求
 
@@ -117,8 +113,8 @@ gradlew.bat build
 
 构建产物：
 
-- `cheat-toggle-mod-<版本>+mc26.3.jar` —— 直接生成在**源码文件夹根目录**，游戏可直接识别使用
-- `build/libs/` 下另有同名 jar 与 `-sources.jar`（**注意 `-dev.jar` 不能直接放进游戏**）
+- `build/libs/cheat-toggle-mod-<版本>+mc26.3.jar` —— 构建产物，不提交到仓库
+- 仓库只保留 `releases/` 下的一份历史 jar
 
 ### 国内网络优化
 

@@ -22,3 +22,6 @@ bin/
 run/
 logs/
 *.log
+
+# 构建产物（仓库只保留 releases/ 下的一份历史 jar）
+/*.jar
