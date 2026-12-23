@@ -25,6 +25,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Clear cached Minecraft version manifest
+        run: rm -f ~/.gradle/caches/fabric-loom/mojang_versions_manifest.json
+
       - name: Build with Gradle
         run: ./gradlew build -Ploom_version_manifests=https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
 
