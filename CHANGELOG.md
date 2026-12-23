@@ -19,6 +19,7 @@
 
 - 修复 26.4 下指令参数序列化异常导致世界创建卡在“准备生成区域”的问题（改用 `BooleanArgument`）
 - 修复开启作弊后命令权限未生效的问题：改用 26.4 原版 `IntegratedServer#setWorldAllowCommands` 同步权限，并增加权限校验与 op 记录兜底
+- 修复个别实例中玩家未被识别为 singleplayer owner 时权限仍为 ALL 的问题：开启作弊时临时启用 guest command access，关闭时恢复
 
 ## [1.0.0] - 2026-07-31
 

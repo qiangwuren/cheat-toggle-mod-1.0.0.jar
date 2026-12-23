@@ -67,8 +67,11 @@ public final class CheatService {
 		for (ServerPlayer player : playerList.getPlayers()) {
 			if (!player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
 				CheatToggleMod.LOGGER.warn(
-					"Player {} still has no command permission after enabling cheats; granting operator permission as a fallback",
-					player.getGameProfile().name());
+					"Player {} still has no command permission after enabling cheats (allowCommands={}, singleplayerOwner={}, operator={}); granting operator permission as a fallback",
+					player.getGameProfile().name(),
+					server.getWorldData().isAllowCommands(),
+					server.isSingleplayerOwner(player.nameAndId()),
+					playerList.isOp(player.nameAndId()));
 				playerList.op(player.nameAndId(), Optional.of(LevelBasedPermissionSet.OWNER), Optional.empty());
 				granted = true;
 			}
@@ -80,13 +83,15 @@ public final class CheatService {
 	}
 
 	/**
-	 * 关闭作弊时移除单人主机的 op 记录，保证权限不会因兜底记录而残留。
+	 * 关闭作弊时移除兜底 op 记录，保证权限不会残留。
+	 * 当世界未把当前玩家认定为 singleplayer owner 时，单人在线玩家也需要清理。
 	 */
 	private static void removeHostOperatorEntry(MinecraftServer server) {
 		PlayerList playerList = server.getPlayerList();
+		boolean solePlayer = playerList.getPlayers().size() == 1;
 
 		for (ServerPlayer player : playerList.getPlayers()) {
-			if (server.isSingleplayerOwner(player.nameAndId())) {
+			if (server.isSingleplayerOwner(player.nameAndId()) || solePlayer) {
 				playerList.deop(player.nameAndId());
 			}
 		}
