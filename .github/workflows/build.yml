@@ -25,7 +25,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew build
+        run: ./gradlew build -Ploom_version_manifests=https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
