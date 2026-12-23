@@ -17,6 +17,9 @@
 	"entrypoints": {
 		"main": [
 			"com.cheattoggle.CheatToggleMod"
+		],
+		"client": [
+			"com.cheattoggle.client.CheatToggleModClient"
 		]
 	},
 	"mixins": [

@@ -16,11 +16,11 @@
 
 ### 作弊开关
 
-写入存档 `level.dat` 中的 `Data.allowCommands`，再复刻集成服务端（`IntegratedServer`）的热切换链路：
+通过集成服务端的 `IntegratedServer#setWorldAllowCommands` 开启 / 关闭作弊（内部写入存档 `level.dat` 中的 `Data.allowCommands`）：
 
 ```
-WorldData.setAllowCommands(enable)
-  -> 重新下发玩家权限（sendPlayerPermissionLevel）
+IntegratedServer.setWorldAllowCommands(enable)
+  -> 重新下发玩家权限（sendPlayerPermissionLevel，含 op-level 事件）
   -> 重建客户端指令树（sendCommands）
   -> saveAllChunks(...)
 ```
